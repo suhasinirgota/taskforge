@@ -1,6 +1,7 @@
 package com.taskforge.taskforge_api.controller;
 
 import com.taskforge.taskforge_api.dto.CreateTaskRequest;
+import com.taskforge.taskforge_api.dto.PageResponse;
 import com.taskforge.taskforge_api.dto.TaskResponse;
 import com.taskforge.taskforge_api.dto.UpdateTaskRequest;
 import com.taskforge.taskforge_api.exception.InvalidTransitionException;
@@ -8,6 +9,7 @@ import com.taskforge.taskforge_api.exception.TaskNotFoundException;
 import com.taskforge.taskforge_api.exception.UserNotFoundException;
 import com.taskforge.taskforge_api.model.Bug;
 import com.taskforge.taskforge_api.model.Epic;
+import com.taskforge.taskforge_api.model.Status;
 import com.taskforge.taskforge_api.model.Story;
 import com.taskforge.taskforge_api.model.Task;
 import com.taskforge.taskforge_api.model.User;
@@ -16,8 +18,11 @@ import com.taskforge.taskforge_api.repository.UserRepository;
 import com.taskforge.taskforge_api.service.TaskService;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Comparator;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,11 +32,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.taskforge.taskforge_api.dto.UpdateTaskRequest;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -46,14 +48,25 @@ public class TaskController {
         this.userRepository = userRepository;
         this.service = service;
     }
-
     @GetMapping
-    public List<TaskResponse> getAll() {
-        return repository.findAllWithAssignee().stream()
-                .sorted(Comparator.comparingInt(Task::getId))
-                .map(TaskResponse::from)
-                .toList();
+    public PageResponse<TaskResponse> getAll(
+            @RequestParam(required = false) Status status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, Math.min(size, 50), Sort.by("id"));
+        Page<Task> result = (status == null)
+                ? repository.findAll(pageable)
+                : repository.findByStatus(status, pageable);
+        return PageResponse.from(result.map(TaskResponse::from));
     }
+
+    // @GetMapping
+    // public List<TaskResponse> getAll() {
+    //     return repository.findAllWithAssignee().stream()
+    //             .sorted(Comparator.comparingInt(Task::getId))
+    //             .map(TaskResponse::from)
+    //             .toList();
+    // }
 
     @GetMapping("/{id}")
     public TaskResponse getById(@PathVariable int id) {
@@ -89,7 +102,7 @@ public class TaskController {
     public List<TaskResponse> advance(@RequestBody List<Integer> ids) throws InvalidTransitionException {
         return service.advanceAll(ids).stream().map(TaskResponse::from).toList();
     }
-        @PatchMapping("/{id}/status")
+    @PatchMapping("/{id}/status")
     public TaskResponse advanceStatus(@PathVariable int id) throws InvalidTransitionException {
         return TaskResponse.from(service.advance(id));
     }
