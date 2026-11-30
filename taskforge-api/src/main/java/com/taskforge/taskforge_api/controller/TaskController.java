@@ -34,26 +34,41 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Value;
+
 
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
 
+    // private final TaskRepository repository;
+    // private final UserRepository userRepository;
+    // private final TaskService service;
+
+    // public TaskController(TaskRepository repository, UserRepository userRepository, TaskService service) {
+    //     this.repository = repository;
+    //     this.userRepository = userRepository;
+    //     this.service = service;
+    // }
     private final TaskRepository repository;
     private final UserRepository userRepository;
     private final TaskService service;
+    private final int maxPageSize;
 
-    public TaskController(TaskRepository repository, UserRepository userRepository, TaskService service) {
+    public TaskController(TaskRepository repository, UserRepository userRepository, TaskService service,
+                        @Value("${taskforge.page.max-size}") int maxPageSize) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.service = service;
+        this.maxPageSize = maxPageSize;
     }
     @GetMapping
     public PageResponse<TaskResponse> getAll(
             @RequestParam(required = false) Status status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, Math.min(size, 50), Sort.by("id"));
+        Pageable pageable = PageRequest.of(page, Math.min(size, maxPageSize), Sort.by("id"));
+        // Pageable pageable = PageRequest.of(page, Math.min(size, 50), Sort.by("id"));
         Page<Task> result = (status == null)
                 ? repository.findAll(pageable)
                 : repository.findByStatus(status, pageable);
