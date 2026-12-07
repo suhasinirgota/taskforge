@@ -1,13 +1,18 @@
 package com.taskforge.taskforge_api;
 
+import java.util.TimeZone;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class TaskforgeApiApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
+    static {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
+    }
 
+    @Test
+    void contextLoads() {
+    }
 }
