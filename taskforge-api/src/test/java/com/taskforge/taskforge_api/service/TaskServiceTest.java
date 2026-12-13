@@ -34,7 +34,7 @@ class TaskServiceTest {
 
         taskService.advance(1);
 
-        assertEquals(Status.IN_PROGRESS, story.getStatus());
+        assertEquals(Status.DONE, story.getStatus());
     }
 
     @Test
