@@ -1,3 +1,4 @@
+![CI](https://github.com/suhasinirgota/taskforge/actions/workflows/ci.yml/badge.svg)
 # TaskForge
 
 A task and sprint tracker backend built from scratch with Java and Spring Boot, to practise real-world backend development step by step.
@@ -80,4 +81,5 @@ Example response (201 Created):
 - **Dependency injection:** Spring gives the controller its repository, so I never write `new TaskRepository()` myself.
 - **DTOs:** the API returns `TaskResponse`, not the internal `Task`, so the JSON shape stays under my control.
 - **Testing and Git:** I wrote JUnit tests for the domain rules and committed after every step.
+
 
