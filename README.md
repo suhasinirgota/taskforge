@@ -82,4 +82,8 @@ Example response (201 Created):
 - **DTOs:** the API returns `TaskResponse`, not the internal `Task`, so the JSON shape stays under my control.
 - **Testing and Git:** I wrote JUnit tests for the domain rules and committed after every step.
 
+## Run with Docker
 
+Requires Docker Desktop. From the repo root run: `docker compose up -d --build`
+
+Then open http://localhost:8080/api/tasks. Stop everything with `docker compose down`.
