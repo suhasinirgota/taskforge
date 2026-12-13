@@ -1,2 +1,0 @@
-Status: reviewed
-Status: published
